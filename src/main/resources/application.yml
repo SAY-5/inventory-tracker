@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: inventory-tracker
+  main:
+    banner-mode: off
+
+inventory:
+  node-id: ${INVENTORY_NODE_ID:warehouse-a}
+  table-name: ${INVENTORY_TABLE_NAME:inventory}
+  changes-queue: ${INVENTORY_CHANGES_QUEUE:inventory-changes}
+  retry:
+    max-attempts: 3
+    backoff-ms: [50, 100, 200]
+  cache:
+    max-entries: 10000
+    ttl-seconds: 60
+  sqs:
+    poll-wait-seconds: 5
+    max-messages: 10
+    consumer-enabled: ${INVENTORY_CONSUMER_ENABLED:true}
+  alerts-config: classpath:alerts.yaml
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  endpoint-override: ${AWS_ENDPOINT_URL:}
+  metric-namespace: SAY5/Inventory
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

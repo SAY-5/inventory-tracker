@@ -1,0 +1,27 @@
+alerts:
+  - name: low-stock-warehouse
+    metric: AvailableStock
+    namespace: SAY5/Inventory
+    statistic: Minimum
+    dimensions:
+      - name: warehouse_node
+        value: warehouse-a
+    threshold: 10
+    comparison: LessThanThreshold
+    evaluation-periods: 2
+    period-seconds: 60
+    actions:
+      - publish-to-topic: alerts.low-stock
+  - name: critical-stock-floor
+    metric: AvailableStock
+    namespace: SAY5/Inventory
+    statistic: Minimum
+    dimensions:
+      - name: warehouse_node
+        value: warehouse-a
+    threshold: 1
+    comparison: LessThanOrEqualToThreshold
+    evaluation-periods: 1
+    period-seconds: 60
+    actions:
+      - publish-to-topic: alerts.low-stock

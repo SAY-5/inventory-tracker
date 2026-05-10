@@ -1,0 +1,59 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8.1
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: dynamodb,sqs,cloudwatch,sns
+      DEBUG: "0"
+      DEFAULT_REGION: us-east-1
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  node-a:
+    build: .
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      INVENTORY_NODE_ID: warehouse-a
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SERVER_PORT: "8080"
+    ports:
+      - "8080:8080"
+
+  node-b:
+    build: .
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      INVENTORY_NODE_ID: warehouse-b
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SERVER_PORT: "8081"
+    ports:
+      - "8081:8081"
+
+  node-c:
+    build: .
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      INVENTORY_NODE_ID: warehouse-c
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SERVER_PORT: "8082"
+    ports:
+      - "8082:8082"
